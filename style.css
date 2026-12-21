@@ -148,6 +148,8 @@ button:hover,
    82% of the screen, and never stretched or cropped. */
 .card video {
   display: block;
+  flex: 0 0 auto; /* never let the card squeeze the player shorter */
+  align-self: center;
   margin: 0 auto;
   width: min(100%, calc(82vh * var(--ar, 0.5625)));
   height: auto;
@@ -162,6 +164,8 @@ button:hover,
    the frame shape could cut off its controls. */
 .card iframe {
   display: block;
+  flex: 0 0 auto;
+  align-self: center;
   margin: 0 auto;
   width: min(100%, calc(82vh * 0.8649));
   height: auto;
