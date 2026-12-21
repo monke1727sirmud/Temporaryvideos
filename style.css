@@ -1,0 +1,186 @@
+/* Temporaryvideos — Mael BlackThorne
+   Measured from the old page: every video was fixed at 640 x 740 px,
+   stacked with no gaps, no viewport tag, so phones had to zoom/scroll sideways.
+   This design makes each player fit the image size in its video
+   (mostly 9:16; see .card video below), in a fluid grid:
+   page max 1200px, cards at least 300px, 20px gaps. */
+
+:root {
+  --bg: #0b0b10;
+  --panel: #15151f;
+  --panel-2: #1c1c2a;
+  --text: #f2f0f7;
+  --muted: #b8b3c7;
+  --accent: #9b6bff;      /* purple streak */
+  --accent-2: #4f8cff;    /* blue streak */
+  --border: #2c2c40;
+  --danger: #ff7a90;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(155, 107, 255, .28), transparent 60%),
+    radial-gradient(900px 420px at 90% -10%, rgba(79, 140, 255, .22), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.wrap {
+  width: min(1200px, 100% - 32px);
+  margin: 0 auto;
+  padding: 32px 0 56px;
+}
+
+header { text-align: center; padding: 24px 0 8px; }
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.9rem, 5vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: .02em;
+}
+
+h1 .name {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline { margin: 0 auto; max-width: 640px; color: var(--muted); }
+
+.count { margin-top: 14px; color: var(--muted); font-size: .95rem; }
+
+/* Upload / submit box */
+.upload-box {
+  margin: 28px auto 8px;
+  max-width: 720px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: left;
+}
+
+.upload-box h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.upload-box p { margin: 0 0 14px; color: var(--muted); }
+.upload-box ol { margin: 0 0 16px; padding-left: 1.25rem; color: var(--muted); }
+.upload-box li { margin: 4px 0; }
+
+label { display: block; font-weight: 600; margin: 14px 0 6px; }
+
+input[type="text"],
+input[type="password"],
+input[type="file"],
+textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+}
+
+textarea { min-height: 84px; resize: vertical; }
+
+button,
+.button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover { filter: brightness(1.1); }
+
+.notice {
+  max-width: 720px;
+  margin: 20px auto 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+.notice.error { border-color: var(--danger); }
+.notice.success { border-color: #3fae7a; }
+
+/* Video grid: 1 column on phones, 2 on tablets, 3 on desktop */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Player size fits the image size inside each video.
+   Measured on the live page: 14 videos are 9:16, one is 2:3,
+   one is square 1:1, one is about 391:740. The old fixed
+   640 x 740 box matched none of them, leaving white bars.
+   --ar is each video's exact width/height, set from the video
+   itself when it loads, so new uploads fit automatically too.
+   The player is never wider than the card, never taller than
+   82% of the screen, and never stretched or cropped. */
+.card video {
+  display: block;
+  margin: 0 auto;
+  width: min(100%, calc(82vh * var(--ar, 0.5625)));
+  height: auto;
+  aspect-ratio: var(--ratio, 9 / 16);
+  background: #000;
+  object-fit: contain;
+  border: 0;
+}
+
+/* The Sendvid embed keeps its own 640 x 740 shape: its inside
+   cannot be measured or resized from this page, and changing
+   the frame shape could cut off its controls. */
+.card iframe {
+  display: block;
+  margin: 0 auto;
+  width: min(100%, calc(82vh * 0.8649));
+  height: auto;
+  aspect-ratio: 640 / 740;
+  background: #000;
+  border: 0;
+}
+
+.card-body { padding: 14px 16px 16px; width: 100%; }
+.card h2, .card h3 { margin: 0 0 6px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.card p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.file-name { margin-top: 8px; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.empty { text-align: center; color: var(--muted); margin-top: 40px; }
+
+footer { text-align: center; color: var(--muted); margin-top: 44px; font-size: .92rem; }
+
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 24px); padding-top: 20px; }
+  .upload-box { padding: 16px; }
+  button, .button { width: 100%; text-align: center; }
+}
