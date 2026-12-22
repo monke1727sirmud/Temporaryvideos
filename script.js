@@ -89,14 +89,23 @@ function niceTitle(file) {
     .trim() || file;
 }
 
-function card(file) {
+function card(file, isNewest = false) {
   const article = document.createElement("article");
   article.className = "card";
 
   const video = document.createElement("video");
   video.controls = true;
-  video.preload = "metadata"; // first frame + length only; not the whole file
   video.playsInline = true;
+  if (isNewest) {
+    // The newest video plays automatically. Browsers block
+    // autoplay with sound, so it starts muted; tap the speaker
+    // on the player to hear it.
+    video.autoplay = true;
+    video.muted = true;
+    video.preload = "auto";
+  } else {
+    video.preload = "metadata"; // first frame + length only; not the whole file
+  }
   video.src = encodeURIComponent(file);
   video.textContent = "Your browser does not support the video tag.";
 
@@ -122,10 +131,10 @@ function card(file) {
 }
 
 
-function render(files) {
+function render(files, autoplayNewest = false) {
   const grid = document.getElementById("grid");
   const count = document.getElementById("count");
-  grid.replaceChildren(...files.map(card));
+  grid.replaceChildren(...files.map((file, index) => card(file, autoplayNewest && index === 0)));
   count.textContent = `${files.length} video${files.length === 1 ? "" : "s"}`;
 }
 
@@ -136,19 +145,20 @@ async function load() {
       `https://api.github.com/repos/${OWNER}/${REPO}/contents/?ref=${BRANCH}`,
       { headers: { Accept: "application/vnd.github+json" } }
     );
-    if (!response.ok) return; // keep the known list
+    if (!response.ok) { render(KNOWN_ORDER, true); return; }
     const items = await response.json();
     const found = items
       .filter((item) => item.type === "file" && /\.(mp4|webm|mov)$/i.test(item.name))
       .map((item) => item.name);
-    if (!found.length) return;
+    if (!found.length) { render(KNOWN_ORDER, true); return; }
 
     // New uploads first, then the known order.
     const fresh = found.filter((name) => !KNOWN_ORDER.includes(name));
     const known = KNOWN_ORDER.filter((name) => found.includes(name));
-    render([...fresh, ...known]);
+    render([...fresh, ...known], true);
   } catch {
-    // Offline or rate-limited: the known list is already on screen.
+    // Offline or rate-limited: play the newest known video.
+    render(KNOWN_ORDER, true);
   }
 }
 
