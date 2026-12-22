@@ -121,28 +121,12 @@ function card(file) {
   return article;
 }
 
-function sendvidCard() {
-  const article = document.createElement("article");
-  article.className = "card";
-  const frame = document.createElement("iframe");
-  frame.src = "https://sendvid.com/embed/y6yc5hz8";
-  frame.title = "Mael BlackThorne video on Sendvid";
-  frame.loading = "lazy";
-  frame.allowFullscreen = true;
-  const body = document.createElement("div");
-  body.className = "card-body";
-  const heading = document.createElement("h2");
-  heading.textContent = "Mael BlackThorne on Sendvid";
-  body.append(heading);
-  article.append(frame, body);
-  return article;
-}
 
 function render(files) {
   const grid = document.getElementById("grid");
   const count = document.getElementById("count");
-  grid.replaceChildren(sendvidCard(), ...files.map(card));
-  count.textContent = `${files.length + 1} videos`;
+  grid.replaceChildren(...files.map(card));
+  count.textContent = `${files.length} video${files.length === 1 ? "" : "s"}`;
 }
 
 async function load() {
