@@ -97,12 +97,32 @@ function card(file, isNewest = false) {
   video.controls = true;
   video.playsInline = true;
   if (isNewest) {
-    // The newest video plays automatically. Browsers block
-    // autoplay with sound, so it starts muted; tap the speaker
-    // on the player to hear it.
+    // The newest video plays automatically, with sound.
+    // Audio is on by default: muted is false, volume is full.
     video.autoplay = true;
-    video.muted = true;
+    video.muted = false;
+    video.volume = 1;
     video.preload = "auto";
+    // Browsers block autoplay with sound until the visitor has
+    // interacted with the page, and no code can override that.
+    // So: try with sound first. If the browser blocks it, play
+    // muted only until the first tap/click/key anywhere on the
+    // page, then turn the sound on by itself.
+    queueMicrotask(async () => {
+      try {
+        await video.play();
+      } catch {
+        video.muted = true;
+        try { await video.play(); } catch { /* controls still work */ }
+        const unmute = () => {
+          video.muted = false;
+          video.volume = 1;
+          if (video.paused) video.play().catch(() => {});
+        };
+        document.addEventListener("pointerdown", unmute, { once: true });
+        document.addEventListener("keydown", unmute, { once: true });
+      }
+    });
   } else {
     video.preload = "metadata"; // first frame + length only; not the whole file
   }
