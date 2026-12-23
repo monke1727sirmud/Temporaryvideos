@@ -10,6 +10,8 @@ const BRANCH = "pages"; // the branch the live site is served from
 // Live page order on 2026-12-21, plus the one repo video the old page
 // never showed (Mael_BlackThorne_VIDEO_1748030983599.mp4, listed last).
 const KNOWN_ORDER = [
+  "Mael_Too_Tried_stay_Silent.mp4",
+  "Mael_Almost_Christmas_Less_Christmassy.mp4",
   "Mael_video_1796465971547.mp4",
   "Broken_Heart_stronger_heart_20261201_024019423.mp4",
   "zepeto_video_1795936439569.mp4",
@@ -172,10 +174,27 @@ async function load() {
       .map((item) => item.name);
     if (!found.length) { render(KNOWN_ORDER, true); return; }
 
-    // New uploads first, then the known order.
+    // New uploads first, newest upload first, then the known order.
+    // Upload dates come from each file's latest commit on GitHub,
+    // so a new video always lands first and gets the autoplay.
     const fresh = found.filter((name) => !KNOWN_ORDER.includes(name));
+    const dated = await Promise.all(fresh.map(async (name) => {
+      let when = 0;
+      try {
+        const r = await fetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/commits?sha=${BRANCH}&path=${encodeURIComponent(name)}&per_page=1`,
+          { headers: { Accept: "application/vnd.github+json" } }
+        );
+        if (r.ok) {
+          const commits = await r.json();
+          when = Date.parse(commits?.[0]?.commit?.author?.date || "") || 0;
+        }
+      } catch { /* keep 0; alphabetical order below still applies */ }
+      return { name, when };
+    }));
+    dated.sort((a, b) => b.when - a.when || a.name.localeCompare(b.name));
     const known = KNOWN_ORDER.filter((name) => found.includes(name));
-    render([...fresh, ...known], true);
+    render([...dated.map((d) => d.name), ...known], true);
   } catch {
     // Offline or rate-limited: play the newest known video.
     render(KNOWN_ORDER, true);
